@@ -1,17 +1,22 @@
+import isValidEmail from "./utils/emailValidator.js";
+
 let users = [
   {
     uuid: 1,
     name: "Black Panther",
+    email: "panther@g.com",
     age: 30,
   },
   {
     uuid: 2,
     name: "Thor",
+    email: "thor@g.com",
     age: 122,
   },
   {
     uuid: 3,
     name: "Iron Man",
+    email: "ironman@g.com",
     age: 45,
   },
 ];
@@ -20,7 +25,14 @@ let users = [
 | function to get the user data by uuid
 |--------------------------------------------------
 */
-const getUser = (req, res) => {
+
+export const getAllUsers = (req, res) => {
+  res.status(200).json({
+    message: "All users Data",
+    users,
+  });
+};
+export const getUser = (req, res) => {
   const userId = parseInt(req.params.id); //get the user id from request params
   //check if userId is valid number
   if (!userId || isNaN(userId)) {
@@ -44,11 +56,21 @@ const getUser = (req, res) => {
 |--------------------------------------------------
 */
 
-const createUser = (req, res) => {
+export const createUser = (req, res) => {
   //get the data from body
   const userData = req.body;
   // define uuid by the current userdata size + 1
   let uuid = users.length + 1;
+  // validate email format
+  const email = userData.email;
+
+  if (isValidEmail(email) === false) {
+    return res.status(400).json({ error: "Invalid email format" });
+  }
+  //check for user existnance
+  if (users.find((user) => user.email === email)) {
+    return res.status(400).json({ error: "Email already exists" });
+  }
   //  add the new user data obj to users array by uuid and spreading userData
   users.push({ uuid, ...userData });
 
@@ -63,15 +85,22 @@ const createUser = (req, res) => {
 | function to update user data
 |--------------------------------------------------
 */
-const updateUser = (req, res) => {
+export const updateUser = (req, res) => {
   const userId = parseInt(req.params.id);
+  const updatedData = req.body;
+
   if (!userId || isNaN(userId)) {
     return res.status(400).json("Invalid user ID");
   }
+
+  const email = updatedData.email;
+  if (isValidEmail(email) === false) {
+    return res.status(400).json({ error: "Invalid email format" });
+  }
+
   for (const user of users) {
     if (user.uuid === userId) {
       // Update user properties here
-      const updatedData = req.body;
       Object.assign(user, updatedData);
       return res.status(200).json({
         message: "User updated successfully",
@@ -88,7 +117,7 @@ const updateUser = (req, res) => {
 |--------------------------------------------------
 */
 
-const deleteUser = (req, res) => {
+export const deleteUser = (req, res) => {
   //get the userId from req params
   const userId = parseInt(req.params.id);
   //check if userId is valid number
@@ -109,6 +138,3 @@ const deleteUser = (req, res) => {
 
   return res.status(404).json({ error: "User not found" });
 };
-
-//exporting all the controller functions
-export { getUser, createUser, updateUser, deleteUser };

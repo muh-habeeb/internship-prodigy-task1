@@ -4,14 +4,10 @@ import {
   createUser,
   deleteUser,
   getUser,
+  getAllUsers,
   updateUser,
 } from "../controller/user.controller.js";
-
-
-
-router.get("/:id", getUser);
-router.post("/", createUser);
-router.put("/:id", updateUser);
-router.delete("/:id", deleteUser);
+router.route("/").get(getAllUsers).post(createUser);
+router.route("/:id").get(getUser).put(updateUser).delete(deleteUser);
 
 export default router;
