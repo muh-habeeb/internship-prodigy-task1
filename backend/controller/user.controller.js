@@ -58,12 +58,15 @@ export const getUser = (req, res) => {
 
 export const createUser = (req, res) => {
   //get the data from body
+
   const userData = req.body;
   // define uuid by the current userdata size + 1
   let uuid = users.length + 1;
   // validate email format
   const email = userData.email;
-
+  const age = parseInt(userData.age, 10);
+  console.log(userData);
+  
   if (isValidEmail(email) === false) {
     return res.status(400).json({ error: "Invalid email format" });
   }
@@ -72,7 +75,7 @@ export const createUser = (req, res) => {
     return res.status(400).json({ error: "Email already exists" });
   }
   //  add the new user data obj to users array by uuid and spreading userData
-  users.push({ uuid, ...userData });
+  users.push({ uuid, ...userData, age });
 
   res.status(201).json({
     message: "User created successfully",
